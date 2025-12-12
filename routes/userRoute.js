@@ -1,7 +1,7 @@
 const express = require("express")
 const { register, login, getAll, getById, update, remove } = require("../controller/userController")
 const upload = require("../middleware/cloud")
-const { isAuth } = require("../middleware/verify")
+const { isAuth } = require("../middleware/isAuth")
 
 const router = express.Router()
 

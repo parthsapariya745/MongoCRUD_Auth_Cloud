@@ -1,14 +1,16 @@
 const express = require("express")
 const dotenv = require("dotenv")
 const { connectDB } = require("./config/db")
-const router = require("./routes/userRoute")
+const userRouter = require("./routes/userRoute")
+const adminRouter = require("./routes/adminRoute")
 const cookieParser = require("cookie-parser")
 
 const app = express()
 app.use(express.urlencoded({ extended: true }))
 app.use(express.json())
 app.use(cookieParser())
-app.use("/app/crud", router)
+app.use("/app/user", userRouter)
+app.use("/app/admin", adminRouter)
 
 dotenv.config()
 

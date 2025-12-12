@@ -38,7 +38,7 @@ exports.login = async (req, res) => {
         return res.status(404).json({ message: "Email and password are require" })
     }
 
-    const user = await User.findOne({ email })
+    const user = await User.findOne({ email }).select("+password")
     if (!user) {
         return res.status(404).json({ success: false, message: "User not found" })
     }
@@ -62,6 +62,7 @@ exports.getById = async (req, res) => {
     const id = req.params.id
 
     const user = await User.findById(id)
+    
     if (!user) {
         return res.status(404).json({ success: false, message: "User not found" })
     }
@@ -97,4 +98,25 @@ exports.remove = async (req, res) => {
     }
 
     res.status(200).json({ success: true, message: "User delete Successfully" })
+}
+
+exports.adminLogin = async (req, res) => {
+    const { email, password } = req.body
+    if (!email || !password) {
+        return res.status(404).json({ message: "Email and password are require" })
+    }
+
+    const user = await User.findOne({ email, isAdmin: true }).select("+password")
+    if (!user) {
+        return res.status(404).json({ success: false, message: "User not found" })
+    }
+
+    const isPasswordMatch = await bcryptjs.compare(password, user.password)
+    if (!isPasswordMatch) {
+        return res.status(404).json({ message: "password does not match" })
+    }
+
+    const token = generateToken(user._id, res)
+
+    res.status(200).json({ success: true, message: "Login Successfull", user, token })
 }
