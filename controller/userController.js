@@ -28,95 +28,119 @@ exports.register = async (req, res) => {
         })
         res.status(200).json({ message: "Registration Successfull", userData })
     } catch (error) {
-        console.error("error", error);
+        res.status(500).json({ message: "Registration error", error })
     }
 }
 
 exports.login = async (req, res) => {
-    const { email, password } = req.body
-    if (!email || !password) {
-        return res.status(404).json({ message: "Email and password are require" })
+    try {
+        const { email, password } = req.body
+        if (!email || !password) {
+            return res.status(404).json({ message: "Email and password are require" })
+        }
+    
+        const user = await User.findOne({ email }).select("+password")
+        if (!user) {
+            return res.status(404).json({ success: false, message: "User not found" })
+        }
+    
+        const isPasswordMatch = await bcryptjs.compare(password, user.password)
+        if (!isPasswordMatch) {
+            return res.status(404).json({ message: "password does not match" })
+        }
+    
+        const token = generateToken(user._id, res)
+    
+        res.status(200).json({ success: true, message: "Login Successfull", user, token })
+    } catch (error) {
+        res.status(500).json({ message: "Login error", error })
     }
-
-    const user = await User.findOne({ email }).select("+password")
-    if (!user) {
-        return res.status(404).json({ success: false, message: "User not found" })
-    }
-
-    const isPasswordMatch = await bcryptjs.compare(password, user.password)
-    if (!isPasswordMatch) {
-        return res.status(404).json({ message: "password does not match" })
-    }
-
-    const token = generateToken(user._id, res)
-
-    res.status(200).json({ success: true, message: "Login Successfull", user, token })
 }
 
 exports.getAll = async (req, res) => {
-    const allUser = await User.find()
-    res.status(200).json({ success: true, allUser })
+    try {
+        const allUser = await User.find()
+        res.status(200).json({ success: true, allUser })
+    } catch (error) {
+        res.status(500).json({ message: "getall data error", error })
+    }
 }
 
 exports.getById = async (req, res) => {
-    const id = req.params.id
-
-    const user = await User.findById(id)
+    try {
+        const id = req.params.id
     
-    if (!user) {
-        return res.status(404).json({ success: false, message: "User not found" })
+        const user = await User.findById(id)
+        
+        if (!user) {
+            return res.status(404).json({ success: false, message: "User not found" })
+        }
+    
+        res.status(200).json({ success: true, user })
+    } catch (error) {
+        res.status(500).json({ message: "get data error", error })
     }
-
-    res.status(200).json({ success: true, user })
 }
 
 exports.update = async (req, res) => {
-    const { name, email } = req.body
-    if (!name || !email) {
-        return res.status(404).json({ success: false, message: "All Fields require" })
+    try {
+        const { name, email } = req.body
+        if (!name || !email) {
+            return res.status(404).json({ success: false, message: "All Fields require" })
+        }
+    
+        const id = req.params.id
+    
+        const user = await User.findByIdAndUpdate(id, { name, email }, {
+            new: true,
+            runValidators: true
+        })
+        if (!user) {
+            return res.status(404).json({ success: false, message: "User not found" })
+        }
+    
+        res.status(200).json({ success: true, message: "User update Successfully" })
+    } catch (error) {
+        res.status(500).json({ message: "update error", error })
     }
-
-    const id = req.params.id
-
-    const user = await User.findByIdAndUpdate(id, { name, email }, {
-        new: true,
-        runValidators: true
-    })
-    if (!user) {
-        return res.status(404).json({ success: false, message: "User not found" })
-    }
-
-    res.status(200).json({ success: true, message: "User update Successfully" })
 }
 
 exports.remove = async (req, res) => {
-    const id = req.params.id
-
-    const user = await User.findByIdAndDelete(id)
-    if (!user) {
-        return res.status(404).json({ success: false, message: "User not found" })
+    try {
+        const id = req.params.id
+    
+        const user = await User.findByIdAndDelete(id)
+        if (!user) {
+            return res.status(404).json({ success: false, message: "User not found" })
+        }
+    
+        res.status(200).json({ success: true, message: "User delete Successfully" })
+    } catch (error) {
+        res.status(500).json({ message: "delete error", error })
     }
-
-    res.status(200).json({ success: true, message: "User delete Successfully" })
 }
 
 exports.adminLogin = async (req, res) => {
-    const { email, password } = req.body
-    if (!email || !password) {
-        return res.status(404).json({ message: "Email and password are require" })
+    try {
+        const { email, password } = req.body
+        if (!email || !password) {
+            return res.status(404).json({ message: "Email and password are require" })
+        }
+    
+        const user = await User.findOne({ email, isAdmin: true }).select("+password")
+        if (!user) {
+            return res.status(404).json({ success: false, message: "User not found" })
+        }
+    
+        const isPasswordMatch = await bcryptjs.compare(password, user.password)
+        if (!isPasswordMatch) {
+            return res.status(404).json({ message: "password does not match" })
+        }
+    
+        const token = generateToken(user._id, res)
+    
+        res.status(200).json({ success: true, message: "Login Successfull", user, token })
+    } catch (error) {
+        res.status(500).json({ message: "Admin Login error", error })
     }
-
-    const user = await User.findOne({ email, isAdmin: true }).select("+password")
-    if (!user) {
-        return res.status(404).json({ success: false, message: "User not found" })
-    }
-
-    const isPasswordMatch = await bcryptjs.compare(password, user.password)
-    if (!isPasswordMatch) {
-        return res.status(404).json({ message: "password does not match" })
-    }
-
-    const token = generateToken(user._id, res)
-
-    res.status(200).json({ success: true, message: "Login Successfull", user, token })
 }
