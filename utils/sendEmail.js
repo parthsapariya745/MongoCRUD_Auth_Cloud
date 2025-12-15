@@ -1,4 +1,4 @@
-const nodemailer = require("nodemailer");
+const nodemailer = require("nodemailer")
 
 exports.sendEmail = async (email, subject, message) => {
   try {
@@ -17,7 +17,7 @@ exports.sendEmail = async (email, subject, message) => {
       text: message,
     });
 
-    console.log("Message sent:", info.messageId);
+    console.log("Message sent:", info.messageId)
   } catch (error) {
     console.error("Email sending error");
   }
